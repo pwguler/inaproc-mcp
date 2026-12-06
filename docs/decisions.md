@@ -1,8 +1,9 @@
 # inaproc-mcp decisions
 
-## Paused by Bang Sahrul (2026-11-19)
+## Phase 1: local DuckDB plan, abandoned (2026-11-19)
 
-The task stopped during recon, at the owner's request.
+The first design was a DuckDB MCP server on a small box, started during recon and dropped before
+anything ran. Kept here because the rejected options still come up.
 
 ### Started or registered (nothing to clean up)
 - No services, systemd units, tunnels, or cloudflared processes.
@@ -20,7 +21,7 @@ The task stopped during recon, at the owner's request.
 - Public hostname: the personal CF account has no zones, no tunnels, and Workers subdomain `pwguler.workers.dev`. A named tunnel with a stable hostname needs a zone. Without one, the options are: (a) the owner adds or points a domain, (b) a Worker at `inaproc-mcp.pwguler.workers.dev` proxies to a cloudflared quick tunnel whose URL gets refreshed on start, or (c) a different CF account that has a zone. Tailscale and ngrok aren't installed. This needs the owner's decision.
 - Agents on kognos: pi supports MCP (`pi mcp add`, `~/.pi/agent/mcp.json`). Hermes supports MCP (`hermes mcp add`). The Claude Code CLI isn't installed (no `claude` binary, no `~/.claude.json`).
 
-## UPDATE 2: fully on Cloudflare (resumed 2026-11-19)
+## Phase 2: fully on Cloudflare (2026-11-19)
 
 The earlier kognos-server and tunnel plan is dropped. Nothing from it was ever started.
 
