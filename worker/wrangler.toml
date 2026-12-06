@@ -1,0 +1,13 @@
+name = "inaproc-mcp"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+# Your Cloudflare account id (dashboard URL / `wrangler whoami`). Set it before you deploy.
+ACCOUNT_ID = "<your-cloudflare-account-id>"
+BUCKET = "inaproc"
+
+# secrets: MCP_TOKEN (client bearer), BASIN_TOKEN (Basin SQL + Catalog + R2 read)
+#   wrangler secret put MCP_TOKEN
+#   wrangler secret put BASIN_TOKEN

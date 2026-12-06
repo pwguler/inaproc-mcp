@@ -1,0 +1,33 @@
+# secrets and local config
+token
+catalog_token
+basin_token
+.env
+.env.*
+!.env.example
+*.pem
+
+# cloudflare / node
+node_modules/
+.wrangler/
+.dev.vars
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# data and artifacts
+*.parquet
+*.csv
+*.csv.gz
+*.jsonl
+derived/
+data/
+*.log
+
+# editor backups
+*.bak
+*.bak-*
+.DS_Store
