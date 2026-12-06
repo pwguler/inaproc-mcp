@@ -25,6 +25,7 @@ venv/
 *.jsonl
 derived/
 data/
+tmp/
 *.log
 
 # editor backups

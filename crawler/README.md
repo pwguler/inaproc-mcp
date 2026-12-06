@@ -1,85 +1,128 @@
-# Crawl stage
+# Crawler
 
-The crawler fills the R2 bucket `inaproc` with the raw INAPROC exports that `loader/load.py` turns into
-Iceberg tables. It is a separate Python job (requests + DuckDB, about 6 parallel fetchers, throttled to
-stay polite to the site) and its source is not part of this repository. This file is the contract the
-loader depends on, written so the layout can be reproduced or replaced without reading the loader.
+Downloads the public data behind https://data.inaproc.id — `realisasi`, `realisasi-rup` and `rup` in both
+the Anggaran and Kegiatan views, 2022-2027 — plus the per-package detail pages. It does what an anonymous
+browser does, with no login.
 
-## Source
+The output is what `loader/load.py` turns into Iceberg tables. `crawler/decisions.md` records why the
+partitioning, proxy and detail rules are what they are.
 
-[data.inaproc.id](https://data.inaproc.id), four exports, one file per year, 2022-2027:
+## Files
 
-| view (R2 path) | Iceberg table | what it is |
-|---|---|---|
-| `view=rup` | `inaproc.rup` | RUP Anggaran: planned packages |
-| `view=rup-kegiatan` | `inaproc.rup_kegiatan` | RUP Kegiatan: a second view of the same plans |
-| `view=realisasi` | `inaproc.realisasi` | realized packages and transactions, with vendor |
-| `view=realisasi-rup` | `inaproc.realisasi_rup` | plan vs actual per RUP |
-
-`realisasi-rup-ppk` needs a login and is not crawled.
-
-## R2 layout
-
-```
-s3://inaproc/
-  view=<view>/tahun=<year>/part-0.parquet     # Hive-style, one file per view-year, sorted by instansi
-```
-
-The loader reads `view=*/tahun=*/part-0.parquet`, projects each year onto the union of the columns of
-all years of that view (`union_by_name`), adds `satker = coalesce(nama_satuan_kerja, nama_satker)`, drops
-the constant `view` column, and writes the result to Iceberg.
-
-The original objects are never modified or deleted: the Iceberg data lives under the catalog's own table
-prefix, and the crawl prefix stays as the system of record.
-
-## Local copy (optional)
-
-The loaders and the recon script also read a local copy of the crawl:
-
-```
-<INAPROC_DATA>/
-  rup/rup_anggaran_<year>.parquet
-  rup/rup_kegiatan_<year>.parquet
-  realisasi_<year>.parquet
-  realisasi_rup_<year>.parquet
-  details/<kind>_<year>.parquet     # rup_detail, rup_sumber_dana, tender_detail, tender_jadwal,
-                                    # ekatalog_barang, ekatalog_pesanan, ekatalog_rup
-  jev/full/                         # Jev scoring outputs: packages_scored.parquet, name_cache.jsonl
-  report/list/{pemda,kl}/candidates.parquet
-```
-
-`INAPROC_DATA` defaults to `~/handoffs/inaproc-realisasi`, the original layout.
-
-## What the crawl has to preserve
-
-- One row per row on the site. Do not dedupe: realisasi 2023 keeps one fully identical duplicate row,
-  matching the site total.
-- Source column names as crawled. The two satker spellings (`nama_satuan_kerja` vs `nama_satker`) stay
-  in the file; the loader merges them.
-- `view` as a constant column inside each parquet file (the loader drops it).
-- Column sets that differ per year: 2027 RUP adds `cara_pengadaan_label`, 2027 RUP uses `nama_satker`,
-  2024 rup-kegiatan carries both satker columns, realisasi-rup column order changes between years.
-
-## Detail pages
-
-Package details are fetched by id, into `details/<kind>_<year>.parquet`. Routing follows the source site:
-
-| `sumber_transaksi` / `cara_pengadaan` | detail |
+| file | what |
 |---|---|
-| `Tender` | `tender_detail` + `tender_jadwal` (`kode_paket`) |
-| `E-Katalog Versi 6.0` | `ekatalog_barang` + `ekatalog_pesanan` + `ekatalog_rup` (`kode_paket`) |
-| RUP (`Penyedia` and `Swakelola`) | `rup_detail` + `rup_sumber_dana` (`kode_rup`) |
-| E-Katalog Versi 5.0, Pencatatan, Toko Daring, Non Tender | no detail page on the site |
+| `crawl.py` | CLI: `lookups`, `exports`, `details`, `build`, `verify` |
+| `inaproc.py` | client for the site's dashboard API: signing, paging, export jobs, GCS download |
+| `proxy.py` | proxy pool from `INAPROC_PROXIES`; empty means direct |
+| `status.py` | progress per view/year from `plan.json` + `.meta.json` |
+| `done_check.py` | every built file opens, row counts match `manifest.json` |
+| `test_details.py` | self-check for `--targets` routing, raw-file repair, RUP detail tables |
+| `fixtures/` | one captured RUP detail response, used by the test |
+| `uploader/r2.py` | S3 client for R2 from a Cloudflare API token (derives the keys, never prints them) |
+| `uploader/upload.py` | upload built files as-is |
+| `uploader/repack_upload.py` | upload into the Hive layout the loader reads, sorted, with DuckDB |
 
-Request budget: relevance >= 75 packages plus a seeded random sample of about 2,000 per year per kind
-(all of 2027). The sample is dominated by ordinary construction and goods, so treat a details table on
-its own as a sample of the market, not a tech catalogue. Join through `inaproc.packages` when you want
-the high-relevance slice.
+## Setup
 
-## Jev scoring
+```bash
+uv venv .venv && uv pip install pandas pyarrow numpy curl_cffi python-dotenv boto3 duckdb
+```
 
-The `category` and `relevance` columns on `inaproc.packages` come from a separate LLM scoring pass over
-the normalized package names (`typesafe/jev-1.14`, prompt `v2`), cached by name in
-`jev/full/name_cache.jsonl` and stored at `round(jev_score * 25)` on a 0-100 scale. Scores stay local;
-only the derived parquet is loaded. `loader/build_packages_extra.py` rebuilds the Rp 100-500 juta slice
-from the cache.
+`build` needs pyarrow; `uploader/repack_upload.py` needs duckdb. One venv with both is enough.
+
+## Configuration
+
+| env | default | what |
+|---|---|---|
+| `INAPROC_DATA` | `<repo>/data` | output dir: `rup/`, `realisasi_<year>.parquet`, `details/`, `raw/`, `manifest.json` |
+| `INAPROC_PROXIES` | empty | one or more proxy URLs, comma or newline separated |
+| `INAPROC_PROXY_LABEL` | `-` | display label for the proxy column in `status.py` |
+| `INAPROC_CF_TOKEN_FILE` | `~/handoffs/belajar-web/context/cf_api_token` | Cloudflare API token for the R2 upload |
+| `R2_BUCKET` | `inaproc` | bucket to upload to |
+
+Cloudflare blocks many datacenter IPs. The crawl in this pipeline ran through residential proxies, one
+pool entry per host, addressed by the tail of the hostname (`--proxy 1.24`) so the URL never reaches a
+log line. With `INAPROC_PROXIES` unset it connects directly, which may be blocked.
+
+## Commands
+
+Run from this folder.
+
+```sh
+python crawl.py lookups                       # filters, instansi lists, summaries -> data/raw/lookups
+python crawl.py exports --views realisasi     # the main table; also: realisasi-rup rup rup-kegiatan
+python crawl.py details --kinds tender ekatalog --sample 2000   # per-package detail, see decisions.md
+python crawl.py build                          # streams parquet (zstd) + csv.gz + data/manifest.json
+python crawl.py verify --n 5                   # spot-check random saved rows against the live site
+python test_details.py                         # routing and parsing self-check
+python done_check.py                           # built files open, counts match the manifest
+python status.py                               # progress table; ../scripts/progress.sh for a live view
+```
+
+- Resume: rerun the same command. A unit whose `.meta.json` has `rows == expected` was skipped.
+- Refresh one year: `python crawl.py lookups --years 2026 && python crawl.py exports --years 2026 --refresh && python crawl.py build --years 2026`.
+- Options: `--workers` (concurrent units, default 3), `--interval` (global minimum seconds between API calls, default 1.0), `--split jenis|instansi`, `--targets CSV`, `--sample N`, `--details-only`, `--seed`.
+
+## How the site is reached
+
+- Every `/dashboard-api/*` call needs `x-request-time: <ms>` and `x-secret: base64(reverse(x-request-time))`.
+  Without them the API answers `403 {"error":"Forbidden."}`. `curl_cffi` impersonates `chrome`,
+  `safari18_0` or `chrome131` and rotates the identity on 403/429/5xx.
+- Bulk export: `POST /dashboard-api/export/signature {path, body}` returns `x-auth-*` headers;
+  `POST <view>/export` with them starts a job; `GET /dashboard-api/export/<id>/events` is an SSE stream
+  (the load balancer resets it about every 5 minutes, so the crawler reconnects) that ends with a GCS
+  signed URL. The GCS download is direct and does not go through the proxy.
+
+## Partitioning
+
+Per (view, year), the crawler counts top-down with the table endpoint's `tableTotalRows`:
+
+- year ≤ 50,000 rows: page the table (cursor, 100 rows/request)
+- else per jenis instansi: ≤ 50,000 rows → page it
+- else per instansi: ≤ 500 rows → page it; larger → one async export job
+
+Each unit is saved as `data/raw/exports/<view>/<year>/<jenis>_<instansi>.{csv.gz|jsonl.gz}`, with a
+`.meta.json` recording expected vs saved rows, the filters, the job id and timestamps. `plan.json` lists
+the units of the latest plan; `build` reads only those.
+
+## Output
+
+| path | content |
+|---|---|
+| `data/realisasi_<year>.{parquet,csv.gz}` | one row per package |
+| `data/realisasi_rup_<year>.{parquet,csv.gz}` | realisasi-rup detail section, one row per RUP |
+| `data/rup/rup_anggaran_<year>.{parquet,csv.gz}` | `/rup` default view |
+| `data/rup/rup_kegiatan_<year>.{parquet,csv.gz}` | `/rup?view_table=Kegiatan` |
+| `data/details/*_<year>.{parquet,csv.gz}` | tender detail + jadwal, ekatalog pesanan/barang/rup, RUP detail |
+| `data/raw/` | raw export CSVs, paged JSON, detail JSONL, lookups |
+| `data/manifest.json` | per year/view: site total, saved rows, gaps, timestamps |
+
+Rows are kept as served, including the one exact duplicate in realisasi 2023 and the years whose column
+sets differ. The build streams one view/year at a time (peak ~1 GB RAM), checks free disk before each,
+and stops below 10 GB free.
+
+## R2 copy
+
+`uploader/repack_upload.py` re-sorts each file (instansi, satker, then `kode_paket`/`kode_rup`) and
+streams it to the bucket with DuckDB, so the local Parquet is only read:
+
+| key | content |
+|---|---|
+| `view=<view>/tahun=<year>/part-0.parquet` | zstd parquet, view in `realisasi`, `realisasi-rup`, `rup`, `rup-kegiatan` |
+| `csv/view=<view>/tahun=<year>/part-0.csv.gz` | same rows, gzip CSV |
+| `details/<year>/…` | detail tables |
+| `raw/…` | raw crawl dumps |
+| `manifest.json` | counts and gaps |
+
+```sh
+python crawler/uploader/repack_upload.py [--no-raw]
+```
+
+Existing keys are skipped, and row counts are verified after upload. That Hive layout is what
+`loader/load.py` reads. Example: `SELECT * FROM read_parquet('s3://inaproc/view=rup/tahun=*/*.parquet', hive_partitioning=true)`.
+
+## Politeness
+
+One request per second by default (`--interval`), 3 concurrent units, identity rotation on blocks with a
+backoff the pacer applies globally. Long runs belong in a background terminal with a log file; the crawl
+resumes from `.meta.json`, so a kill costs at most the current unit.

@@ -1,0 +1,17 @@
+{
+ "realisasi": {
+  "rows": 4913825,
+  "packages": 2832129,
+  "pkgs_pass_filter_ge500jt": 73826,
+  "unique_names": 51715,
+  "tech_kw_names": 2834
+ },
+ "rup": {
+  "rows": 5418586,
+  "packages": 5418586,
+  "pkgs_pass_filter_ge500jt": 76089,
+  "unique_names": 55450,
+  "tech_kw_names": 3911
+ },
+ "union_unique_names": 83964
+}

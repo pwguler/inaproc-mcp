@@ -1,0 +1,270 @@
+{
+ "67429882|Penyedia": {
+  "main": {
+   "usaha_kecil_koperasi": "Tidak",
+   "jenis_pengadaan": "Barang",
+   "aspek_ekonomi": "Tidak",
+   "volume_pekerjaan": "1 Paket",
+   "aspek_sosial": "Tidak",
+   "kode_rup": "67429882",
+   "pra_dipa_dpa": "Tidak",
+   "satuan_kerja": "SEKRETARIAT DIREKTORAT JENDERAL PENGAWASAN SUMBER DAYA KELAUTAN DAN PERIKANAN",
+   "jadwal_pelaksanaan_kontrak_akhir": "Desember 2026",
+   "pemanfaatan_barang_jasa_akhir": "Desember 2026",
+   "spesifikasi_pekerjaan": "Pengadaan Maritime and Fisheries Integrated Surveillance System (MFISS)\t\r\n",
+   "jadwal_pelaksanaan_kontrak_mulai": "Desember 2026",
+   "uraian_pekerjaan": "1. Belanja Modal Peralatan dan Mesin; \r\n2. Belanja Modal Peralatan dan Mesin; \r\n",
+   "nama_klpd": "KEMENTERIAN KELAUTAN DAN PERIKANAN",
+   "pemanfaatan_barang_jasa_mulai": "Desember 2026",
+   "metode_pemilihan": "Tender",
+   "produk_dalam_negeri": "Tidak",
+   "tahun_anggaran": 2026,
+   "jadwal_pemilihan_penyedia_mulai": "Desember 2026",
+   "aspek_lingkungan": "Tidak",
+   "nama_paket": "6. Pelaksanaan Maritime and Fisheries Integrated Surveillance System (MFISS)",
+   "total_pagu": 1110000000000,
+   "jadwal_pemilihan_penyedia_akhir": "Desember 2026"
+  },
+  "lokasi": [],
+  "sumberDana": [
+   {
+    "klpd": "Kementerian Kelautan Dan Perikanan",
+    "mak": "HB.2350.RAL.003.052.0B.532111",
+    "pagu": 263949342000,
+    "sumber_dana": "APBN",
+    "tahun_anggaran": 2026
+   },
+   {
+    "mak": "HB.2350.RAL.003.052.0A.532111",
+    "pagu": 846050658000,
+    "sumber_dana": "APBN",
+    "tahun_anggaran": 2026,
+    "klpd": "Kementerian Kelautan Dan Perikanan"
+   }
+  ],
+  "jenisPengadaan": [],
+  "kind": "Paket Penyedia"
+ },
+ "48106334|Penyedia": {
+  "kind": "Paket Penyedia",
+  "main": {
+   "usaha_kecil_koperasi": "Tidak",
+   "jenis_pengadaan": "Barang",
+   "satuan_kerja": "KEJAKSAAN AGUNG R.I.",
+   "spesifikasi_pekerjaan": "Spesifikasi sesuai KAK",
+   "aspek_sosial": "Tidak",
+   "pemanfaatan_barang_jasa_mulai": "Maret 2024",
+   "total_pagu": 650000000000,
+   "kode_rup": "48106334",
+   "nama_klpd": "KEJAKSAAN REPUBLIK INDONESIA",
+   "pemanfaatan_barang_jasa_akhir": "Desember 2024",
+   "jadwal_pelaksanaan_kontrak_mulai": "Maret 2024",
+   "jadwal_pemilihan_penyedia_mulai": "Januari 2024",
+   "jadwal_pemilihan_penyedia_akhir": "Februari 2024",
+   "tahun_anggaran": 2024,
+   "metode_pemilihan": "Penunjukan Langsung",
+   "pra_dipa_dpa": "Tidak",
+   "jadwal_pelaksanaan_kontrak_akhir": "Desember 2024",
+   "uraian_pekerjaan": "Pembangunan Naratif System Berbasis BOT Wilayah Kejaksaan Tinggi Jawa Barat, Kejaksaan Tinggi Banten, Kejaksaan Tinggi DKI Jakarta, Kejaksaan Tinggi Jawa Tengah",
+   "aspek_ekonomi": "Tidak",
+   "aspek_lingkungan": "Tidak",
+   "nama_paket": "Pembangunan Naratif System Berbasis BOT Wilayah Kejaksaan Tinggi Jawa Barat, Kejaksaan Tinggi Banten, Kejaksaan Tinggi DKI Jakarta, Kejaksaan Tinggi Jawa Tengah",
+   "volume_pekerjaan": "1 paket",
+   "produk_dalam_negeri": "Tidak"
+  },
+  "lokasi": [
+   {
+    "detail_lokasi": "Jl. Sultan Hasanuddin No 1 Kebayoran Baru Jakarta Selatan",
+    "kabupaten_kota": "Jakarta Selatan (Kota)",
+    "provinsi": "DKI Jakarta"
+   },
+   {
+    "detail_lokasi": "Jl. Sultan Hasanuddin No 1 Kebayoran Baru Jakarta Selatan",
+    "kabupaten_kota": "Jakarta Selatan (Kota)",
+    "provinsi": "DKI Jakarta"
+   },
+   {
+    "provinsi": "DKI Jakarta",
+    "detail_lokasi": "Jl. Sultan Hasanuddin No 1 Kebayoran Baru Jakarta Selatan",
+    "kabupaten_kota": "Jakarta Selatan (Kota)"
+   },
+   {
+    "detail_lokasi": "Jl. Sultan Hasanuddin No 1 Kebayoran Baru Jakarta Selatan",
+    "kabupaten_kota": "Jakarta Selatan (Kota)",
+    "provinsi": "DKI Jakarta"
+   }
+  ],
+  "sumberDana": [
+   {
+    "klpd": "Kejaksaan Republik Indonesia",
+    "mak": "WA.1091.EBB.001.051.0V.532111",
+    "pagu": 162500000000,
+    "sumber_dana": "APBN",
+    "tahun_anggaran": 2024
+   },
+   {
+    "tahun_anggaran": 2024,
+    "klpd": "Kejaksaan Republik Indonesia",
+    "mak": "WA.1091.EBB.001.051.0Y.532111",
+    "pagu": 162500000000,
+    "sumber_dana": "APBN"
+   },
+   {
+    "tahun_anggaran": 2024,
+    "klpd": "Kejaksaan Republik Indonesia",
+    "mak": "WA.1091.EBB.001.051.0X.532111",
+    "pagu": 162500000000,
+    "sumber_dana": "APBN"
+   },
+   {
+    "klpd": "Kejaksaan Republik Indonesia",
+    "mak": "WA.1091.EBB.001.051.0W.532111",
+    "pagu": 162500000000,
+    "sumber_dana": "APBN",
+    "tahun_anggaran": 2024
+   }
+  ],
+  "jenisPengadaan": [
+   {
+    "jenis_pengadaan": "Barang",
+    "pagu_jenis_pengadaan": 650000000000
+   }
+  ]
+ },
+ "31103372|Penyedia": {
+  "kind": "Paket Penyedia",
+  "main": {
+   "jadwal_pemilihan_penyedia_mulai": "Desember 2021",
+   "pra_dipa_dpa": "Tidak",
+   "aspek_sosial": "Tidak",
+   "volume_pekerjaan": "1",
+   "spesifikasi_pekerjaan": "Spesifikasi pekerjaan ada di KAK",
+   "satuan_kerja": "BAINTELKAM POLRI",
+   "nama_paket": "PENGADAAN HYBRID SURVEILLANCE CAR WITH COMPACT PORTABLE ACTIVE INTELLIGENT INTERCEPT WILAYAH KALIMANTAN TA. 2022",
+   "produk_dalam_negeri": "Tidak",
+   "pemanfaatan_barang_jasa_mulai": "Juli 2022",
+   "aspek_ekonomi": "Tidak",
+   "jadwal_pelaksanaan_kontrak_akhir": "Juni 2022",
+   "jenis_pengadaan": "Barang",
+   "metode_pemilihan": "Tender",
+   "total_pagu": 412644600000,
+   "uraian_pekerjaan": "Ruang lingkup pekerjaan ada di KAK",
+   "tahun_anggaran": 2022,
+   "jadwal_pemilihan_penyedia_akhir": "Januari 2022",
+   "pemanfaatan_barang_jasa_akhir": "Desember 2022",
+   "kode_rup": "31103372",
+   "nama_klpd": "KEPOLISIAN NEGARA REPUBLIK INDONESIA",
+   "jadwal_pelaksanaan_kontrak_mulai": "Januari 2022",
+   "usaha_kecil_koperasi": "Tidak",
+   "aspek_lingkungan": "Tidak"
+  },
+  "lokasi": [
+   {
+    "detail_lokasi": "Jl. Trunojoyo No. 3 Kebayoran Baru",
+    "kabupaten_kota": "Jakarta Selatan (Kota)",
+    "provinsi": "DKI Jakarta"
+   }
+  ],
+  "sumberDana": [
+   {
+    "tahun_anggaran": 2022,
+    "klpd": "Kepolisian Negara Republik Indonesia",
+    "mak": "01.3084.060.062.062.OS.532111",
+    "pagu": 412644600000,
+    "sumber_dana": "APBN"
+   }
+  ],
+  "jenisPengadaan": [
+   {
+    "jenis_pengadaan": "Barang",
+    "pagu_jenis_pengadaan": 412644600000
+   }
+  ]
+ },
+ "48106334|None": {
+  "main": {
+   "metode_pemilihan": "Penunjukan Langsung",
+   "pemanfaatan_barang_jasa_mulai": "Maret 2024",
+   "tahun_anggaran": 2024,
+   "jenis_pengadaan": "Barang",
+   "satuan_kerja": "KEJAKSAAN AGUNG R.I.",
+   "spesifikasi_pekerjaan": "Spesifikasi sesuai KAK",
+   "aspek_lingkungan": "Tidak",
+   "jadwal_pelaksanaan_kontrak_akhir": "Desember 2024",
+   "aspek_ekonomi": "Tidak",
+   "produk_dalam_negeri": "Tidak",
+   "usaha_kecil_koperasi": "Tidak",
+   "kode_rup": "48106334",
+   "pra_dipa_dpa": "Tidak",
+   "jadwal_pemilihan_penyedia_mulai": "Januari 2024",
+   "total_pagu": 650000000000,
+   "volume_pekerjaan": "1 paket",
+   "jadwal_pemilihan_penyedia_akhir": "Februari 2024",
+   "jadwal_pelaksanaan_kontrak_mulai": "Maret 2024",
+   "nama_paket": "Pembangunan Naratif System Berbasis BOT Wilayah Kejaksaan Tinggi Jawa Barat, Kejaksaan Tinggi Banten, Kejaksaan Tinggi DKI Jakarta, Kejaksaan Tinggi Jawa Tengah",
+   "pemanfaatan_barang_jasa_akhir": "Desember 2024",
+   "aspek_sosial": "Tidak",
+   "nama_klpd": "KEJAKSAAN REPUBLIK INDONESIA",
+   "uraian_pekerjaan": "Pembangunan Naratif System Berbasis BOT Wilayah Kejaksaan Tinggi Jawa Barat, Kejaksaan Tinggi Banten, Kejaksaan Tinggi DKI Jakarta, Kejaksaan Tinggi Jawa Tengah"
+  },
+  "lokasi": [
+   {
+    "detail_lokasi": "Jl. Sultan Hasanuddin No 1 Kebayoran Baru Jakarta Selatan",
+    "kabupaten_kota": "Jakarta Selatan (Kota)",
+    "provinsi": "DKI Jakarta"
+   },
+   {
+    "detail_lokasi": "Jl. Sultan Hasanuddin No 1 Kebayoran Baru Jakarta Selatan",
+    "kabupaten_kota": "Jakarta Selatan (Kota)",
+    "provinsi": "DKI Jakarta"
+   },
+   {
+    "detail_lokasi": "Jl. Sultan Hasanuddin No 1 Kebayoran Baru Jakarta Selatan",
+    "kabupaten_kota": "Jakarta Selatan (Kota)",
+    "provinsi": "DKI Jakarta"
+   },
+   {
+    "detail_lokasi": "Jl. Sultan Hasanuddin No 1 Kebayoran Baru Jakarta Selatan",
+    "kabupaten_kota": "Jakarta Selatan (Kota)",
+    "provinsi": "DKI Jakarta"
+   }
+  ],
+  "sumberDana": [
+   {
+    "tahun_anggaran": 2024,
+    "klpd": "Kejaksaan Republik Indonesia",
+    "mak": "WA.1091.EBB.001.051.0V.532111",
+    "pagu": 162500000000,
+    "sumber_dana": "APBN"
+   },
+   {
+    "sumber_dana": "APBN",
+    "tahun_anggaran": 2024,
+    "klpd": "Kejaksaan Republik Indonesia",
+    "mak": "WA.1091.EBB.001.051.0Y.532111",
+    "pagu": 162500000000
+   },
+   {
+    "sumber_dana": "APBN",
+    "tahun_anggaran": 2024,
+    "klpd": "Kejaksaan Republik Indonesia",
+    "mak": "WA.1091.EBB.001.051.0X.532111",
+    "pagu": 162500000000
+   },
+   {
+    "klpd": "Kejaksaan Republik Indonesia",
+    "mak": "WA.1091.EBB.001.051.0W.532111",
+    "pagu": 162500000000,
+    "sumber_dana": "APBN",
+    "tahun_anggaran": 2024
+   }
+  ],
+  "jenisPengadaan": [
+   {
+    "jenis_pengadaan": "Barang",
+    "pagu_jenis_pengadaan": 650000000000
+   }
+  ],
+  "kind": "Paket Penyedia"
+ }
+}

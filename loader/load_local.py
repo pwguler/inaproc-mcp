@@ -6,8 +6,9 @@
 Config (env, with defaults for the kognos layout):
   CF_ACCOUNT_ID      Cloudflare account id (required)
   CATALOG_TOKEN_FILE token with Basin Catalog write + R2 write (default ~/handoffs/inaproc-mcp/catalog_token)
-  INAPROC_DATA       data root of the crawl and Jev outputs (default ~/handoffs/inaproc-realisasi)
-  INAPROC_MCP        this checkout (default ~/handoffs/inaproc-mcp)
+  INAPROC_PROJECT    project root holding data/ and jev/ (default ~/handoffs/inaproc-realisasi)
+  INAPROC_DATA       the crawl data dir (default $INAPROC_PROJECT/data)
+  INAPROC_MCP        this checkout, for derived/packages_extra.parquet (default ~/handoffs/inaproc-mcp)
 
 Run: uv run --with 'pyiceberg[pyarrow]' --with duckdb loader/load_local.py
 Rebuild extras first if needed: uv run --with duckdb loader/build_packages_extra.py
@@ -24,13 +25,14 @@ def need(key, what):
 
 
 ACC = need("CF_ACCOUNT_ID", "your Cloudflare account id")
-R = os.path.expanduser(os.environ.get("INAPROC_DATA", "~/handoffs/inaproc-realisasi"))
+P = os.path.expanduser(os.environ.get("INAPROC_PROJECT", "~/handoffs/inaproc-realisasi"))
+D = os.path.expanduser(os.environ.get("INAPROC_DATA", f"{P}/data"))
 M = os.path.expanduser(os.environ.get("INAPROC_MCP", "~/handoffs/inaproc-mcp"))
 CATALOG_TOKEN = os.path.expanduser(os.environ.get("CATALOG_TOKEN_FILE", "~/handoffs/inaproc-mcp/catalog_token"))
 COLS = ("source, tahun, kode, sumber, unit, kode_rup, nama_paket, instansi, satker, value, "
         "order_value, jenis_pengadaan, metode_pengadaan, rup_view, norm, category, relevance, cat_conf")
 SRC = {"packages": (
-    f"select {COLS}, 'full_500jt' as score_batch from read_parquet('{R}/jev/full/packages_scored.parquet') "
+    f"select {COLS}, 'full_500jt' as score_batch from read_parquet('{P}/jev/full/packages_scored.parquet') "
     f"union all "
     f"select {COLS}, score_batch from read_parquet('{M}/derived/packages_extra.parquet')"
 )}
@@ -39,7 +41,7 @@ for kind, name in [("rup_detail", "rup"), ("rup_sumber_dana", "rup_sumber_dana")
                    ("ekatalog_pesanan", "ekatalog_pesanan"), ("ekatalog_rup", "ekatalog_rup")]:
     SRC[f"packagedetails_{name}"] = (
         f"select * exclude (filename), cast(regexp_extract(filename, '_(\\d{{4}})\\.parquet$', 1) as integer) as tahun "
-        f"from read_parquet('{R}/data/details/{kind}_*.parquet', union_by_name=true, filename=true)")
+        f"from read_parquet('{D}/details/{kind}_*.parquet', union_by_name=true, filename=true)")
 cat = RestCatalog(name="inaproc", warehouse=f"{ACC}_inaproc",
                   uri=f"https://catalog.cloudflarestorage.com/{ACC}/inaproc",
                   token=open(CATALOG_TOKEN).read().strip())

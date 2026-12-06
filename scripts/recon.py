@@ -2,13 +2,15 @@
 value sum per table, the Jev packages set, and the detail tables.
 
 Config (env, with defaults):
-  INAPROC_DATA     data root of the crawl and Jev outputs (default ~/handoffs/inaproc-realisasi)
+  INAPROC_PROJECT  project root holding data/ and jev/ (default ~/handoffs/inaproc-realisasi)
+  INAPROC_DATA     the crawl data dir (default $INAPROC_PROJECT/data)
   MCP_URL          MCP endpoint (default https://inaproc-mcp.pwguler.workers.dev/mcp)
   MCP_TOKEN_FILE   file holding the client bearer token (default ~/inaproc-mcp/token)
 """
 import json, os, urllib.request, duckdb
 
-D = os.path.expanduser(os.environ.get("INAPROC_DATA", "~/handoffs/inaproc-realisasi"))
+P = os.path.expanduser(os.environ.get("INAPROC_PROJECT", "~/handoffs/inaproc-realisasi"))
+D = os.path.expanduser(os.environ.get("INAPROC_DATA", f"{P}/data"))
 URL = os.environ.get("MCP_URL", "https://inaproc-mcp.pwguler.workers.dev/mcp")
 T = open(os.path.expanduser(os.environ.get("MCP_TOKEN_FILE", "~/inaproc-mcp/token"))).read().strip()
 
@@ -47,18 +49,18 @@ for view, tbl in [("rup", "rup"), ("rup_kegiatan", "rup_kegiatan"), ("realisasi"
     l = c.execute(f"select sum({col}) from read_parquet('{f}')").fetchone()[0]
     cmp(f"{tbl} 2025 sum({col})", round(float(l)), round(float(s)))
 
-P = f"{D}/jev/full/packages_scored.parquet"
+SCORED = f"{P}/jev/full/packages_scored.parquet"
 rem = {(r["source"], r["tahun"]): r["n"] for r in q("SELECT source, tahun, count(*) n FROM inaproc.packages GROUP BY source, tahun")}
-for s_, y, n in c.execute(f"select source, tahun, count(*) from read_parquet('{P}') group by 1,2 order by 1,2").fetchall():
+for s_, y, n in c.execute(f"select source, tahun, count(*) from read_parquet('{SCORED}') group by 1,2 order by 1,2").fetchall():
     cmp(f"packages {s_} {y}", n, rem.get((s_, y)))
 cmp("packages relevance>=75",
-    c.execute(f"select count(*) from read_parquet('{P}') where relevance>=75").fetchone()[0],
+    c.execute(f"select count(*) from read_parquet('{SCORED}') where relevance>=75").fetchone()[0],
     q("SELECT count(*) n FROM inaproc.packages WHERE relevance >= 75")[0]["n"])
 
 for kind, name in [("rup_detail", "rup"), ("rup_sumber_dana", "rup_sumber_dana"), ("tender_detail", "tender"),
                    ("tender_jadwal", "tender_jadwal"), ("ekatalog_barang", "ekatalog_barang"),
                    ("ekatalog_pesanan", "ekatalog_pesanan"), ("ekatalog_rup", "ekatalog_rup")]:
     cmp(f"packagedetails_{name}",
-        c.execute(f"select count(*) from read_parquet('{D}/data/details/{kind}_*.parquet', union_by_name=true)").fetchone()[0],
+        c.execute(f"select count(*) from read_parquet('{D}/details/{kind}_*.parquet', union_by_name=true)").fetchone()[0],
         q(f"SELECT count(*) n FROM inaproc.packagedetails_{name}")[0]["n"])
 print("MISMATCHES:", bad)

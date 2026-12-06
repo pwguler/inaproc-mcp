@@ -13,15 +13,17 @@ Run from the repo root:
   bash -lc 'uv run -q --with duckdb python loader/build_packages_extra.py'
 
 Config (env, with defaults for the kognos layout):
-  INAPROC_DATA  data root of the crawl and Jev outputs (default ~/handoffs/inaproc-realisasi)
-  INAPROC_MCP   this checkout (default ~/handoffs/inaproc-mcp)
+  INAPROC_PROJECT project root holding data/, jev/ and report/ (default ~/handoffs/inaproc-realisasi)
+  INAPROC_DATA    the crawl data dir (default $INAPROC_PROJECT/data)
+  INAPROC_MCP     this checkout (default ~/handoffs/inaproc-mcp)
 """
 import os
 from pathlib import Path
 
 import duckdb
 
-ROOT = Path(os.path.expanduser(os.environ.get("INAPROC_DATA", "~/handoffs/inaproc-realisasi")))
+ROOT = Path(os.path.expanduser(os.environ.get("INAPROC_PROJECT", "~/handoffs/inaproc-realisasi")))
+DATA = Path(os.path.expanduser(os.environ.get("INAPROC_DATA", str(ROOT / "data"))))
 MCP = Path(os.path.expanduser(os.environ.get("INAPROC_MCP", "~/handoffs/inaproc-mcp")))
 OUT = MCP / "derived" / "packages_extra.parquet"
 OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -49,7 +51,7 @@ select source, tahun, kode from read_parquet('{ROOT}/jev/full/packages_scored.pa
 
 ang = " union all ".join(
     f"select {y} tahun, cast(kode_rup as varchar) kode "
-    f"from read_parquet('{ROOT}/data/rup/rup_anggaran_{y}.parquet')"
+    f"from read_parquet('{DATA}/rup/rup_anggaran_{y}.parquet')"
     for y in range(2023, 2028)
 )
 # 2023 Anggaran repeats 74 kode_rup for unrelated packages; existence check must be distinct
@@ -157,7 +159,7 @@ from extra group by 1 order by 1
 # join check against local RUP files
 keg = " union all ".join(
     f"select {y} tahun, cast(kode_rup as varchar) kode "
-    f"from read_parquet('{ROOT}/data/rup/rup_kegiatan_{y}.parquet')"
+    f"from read_parquet('{DATA}/rup/rup_kegiatan_{y}.parquet')"
     for y in range(2023, 2028)
 )
 c.execute(f"create temp table keg as select distinct tahun, kode from ({keg})")
