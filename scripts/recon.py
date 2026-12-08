@@ -1,18 +1,20 @@
 """Cross-check the loaded Iceberg tables against the local crawl parquet: row counts per tahun, a 2025
 value sum per table, the Jev packages set, and the detail tables.
 
-Config (env, with defaults):
-  INAPROC_PROJECT  project root holding data/ and jev/ (default ~/handoffs/inaproc-realisasi)
-  INAPROC_DATA     the crawl data dir (default $INAPROC_PROJECT/data)
+Config (env; defaults are relative to the repo root):
+  INAPROC_DATA     the crawl data dir (default <repo>/data)
+  INAPROC_JEV      the Jev work dir holding packages_scored.parquet (default $INAPROC_DATA/jev)
   MCP_URL          MCP endpoint (default https://inaproc-mcp.pwguler.workers.dev/mcp)
-  MCP_TOKEN_FILE   file holding the client bearer token (default ~/inaproc-mcp/token)
+  MCP_TOKEN_FILE   file holding the client bearer token (default <repo>/token)
 """
 import json, os, urllib.request, duckdb
+from pathlib import Path
 
-P = os.path.expanduser(os.environ.get("INAPROC_PROJECT", "~/handoffs/inaproc-realisasi"))
-D = os.path.expanduser(os.environ.get("INAPROC_DATA", f"{P}/data"))
+ROOT = Path(__file__).resolve().parent.parent
+D = os.path.expanduser(os.environ.get("INAPROC_DATA", str(ROOT / "data")))
+J = os.path.expanduser(os.environ.get("INAPROC_JEV", f"{D}/jev"))
 URL = os.environ.get("MCP_URL", "https://inaproc-mcp.pwguler.workers.dev/mcp")
-T = open(os.path.expanduser(os.environ.get("MCP_TOKEN_FILE", "~/inaproc-mcp/token"))).read().strip()
+T = open(os.path.expanduser(os.environ.get("MCP_TOKEN_FILE", str(ROOT / "token")))).read().strip()
 
 
 def q(sql):
@@ -49,7 +51,7 @@ for view, tbl in [("rup", "rup"), ("rup_kegiatan", "rup_kegiatan"), ("realisasi"
     l = c.execute(f"select sum({col}) from read_parquet('{f}')").fetchone()[0]
     cmp(f"{tbl} 2025 sum({col})", round(float(l)), round(float(s)))
 
-SCORED = f"{P}/jev/full/packages_scored.parquet"
+SCORED = f"{J}/packages_scored.parquet"
 rem = {(r["source"], r["tahun"]): r["n"] for r in q("SELECT source, tahun, count(*) n FROM inaproc.packages GROUP BY source, tahun")}
 for s_, y, n in c.execute(f"select source, tahun, count(*) from read_parquet('{SCORED}') group by 1,2 order by 1,2").fetchall():
     cmp(f"packages {s_} {y}", n, rem.get((s_, y)))

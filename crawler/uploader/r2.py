@@ -1,17 +1,18 @@
 """R2 (bucket `inaproc`) S3 client from a Cloudflare API token; never prints secrets.
 
 R2 S3 credentials derive from an API token: access key id = token id, secret = sha256(token value).
-INAPROC_CF_TOKEN_FILE points at the token file (default ~/handoffs/belajar-web/context/cf_api_token).
+INAPROC_CF_TOKEN_FILE points at the token file (default <repo>/cf_api_token).
 """
 import hashlib
 import json
 import os
 import urllib.request
+from pathlib import Path
 
 import boto3
 
 TOKEN_FILE = os.path.expanduser(os.environ.get(
-    "INAPROC_CF_TOKEN_FILE", "~/handoffs/belajar-web/context/cf_api_token"))
+    "INAPROC_CF_TOKEN_FILE", str(Path(__file__).resolve().parents[2] / "cf_api_token")))
 BUCKET = os.environ.get("R2_BUCKET", "inaproc")
 
 

@@ -5,12 +5,12 @@
 #                   (falls back to catalog_token when absent)
 # Steps: enable Basin Catalog on inaproc, load the 4 Iceberg tables, set the Worker secret, run the done check.
 #
-# Env: CF_ACCOUNT_ID (required), CF_API_TOKEN_FILE (token used to deploy and set secrets),
+# Env: CF_ACCOUNT_ID (required), CF_API_TOKEN_FILE (token used to deploy and set secrets, default ./cf_api_token),
 #      R2_BUCKET (default inaproc)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${CF_ACCOUNT_ID:?set CF_ACCOUNT_ID to your Cloudflare account id}"
-CF_API_TOKEN_FILE=${CF_API_TOKEN_FILE:-$HOME/handoffs/belajar-web/context/cf_api_token}
+CF_API_TOKEN_FILE=${CF_API_TOKEN_FILE:-$PWD/cf_api_token}
 export CF_ACCOUNT_ID
 export R2_BUCKET=${R2_BUCKET:-inaproc}
 export CLOUDFLARE_ACCOUNT_ID=$CF_ACCOUNT_ID

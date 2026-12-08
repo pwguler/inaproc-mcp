@@ -1,19 +1,20 @@
 """Load local derived tables into Basin Catalog namespace inaproc (one commit each, overwrite on rerun).
-- packages: jev/full/packages_scored.parquet (value >= Rp 500 juta, score_batch 'full_500jt')
+- packages: $INAPROC_JEV/packages_scored.parquet (value >= Rp 500 juta, score_batch 'full_500jt')
   UNION ALL derived/packages_extra.parquet (RUP Rp 100-500 juta, 'pemda_100jt' / 'kl_100jt')
 - packagedetails_*: data/details/<kind>_<tahun>.parquet, tahun taken from the file name
 
-Config (env, with defaults for the kognos layout):
+Config (env; defaults are relative to the repo root):
   CF_ACCOUNT_ID      Cloudflare account id (required)
-  CATALOG_TOKEN_FILE token with Basin Catalog write + R2 write (default ~/handoffs/inaproc-mcp/catalog_token)
-  INAPROC_PROJECT    project root holding data/ and jev/ (default ~/handoffs/inaproc-realisasi)
-  INAPROC_DATA       the crawl data dir (default $INAPROC_PROJECT/data)
-  INAPROC_MCP        this checkout, for derived/packages_extra.parquet (default ~/handoffs/inaproc-mcp)
+  CATALOG_TOKEN_FILE token with Basin Catalog write + R2 write (default <repo>/catalog_token)
+  INAPROC_DATA       the crawl data dir (default <repo>/data)
+  INAPROC_JEV        the Jev work dir holding packages_scored.parquet (default <repo>/data/jev)
+derived/packages_extra.parquet is read from the repo root.
 
 Run: uv run --with 'pyiceberg[pyarrow]' --with duckdb loader/load_local.py
 Rebuild extras first if needed: uv run --with duckdb loader/build_packages_extra.py
 """
 import os, sys, duckdb
+from pathlib import Path
 from pyiceberg.catalog.rest import RestCatalog
 
 
@@ -25,16 +26,16 @@ def need(key, what):
 
 
 ACC = need("CF_ACCOUNT_ID", "your Cloudflare account id")
-P = os.path.expanduser(os.environ.get("INAPROC_PROJECT", "~/handoffs/inaproc-realisasi"))
-D = os.path.expanduser(os.environ.get("INAPROC_DATA", f"{P}/data"))
-M = os.path.expanduser(os.environ.get("INAPROC_MCP", "~/handoffs/inaproc-mcp"))
-CATALOG_TOKEN = os.path.expanduser(os.environ.get("CATALOG_TOKEN_FILE", "~/handoffs/inaproc-mcp/catalog_token"))
+ROOT = Path(__file__).resolve().parent.parent
+D = os.path.expanduser(os.environ.get("INAPROC_DATA", str(ROOT / "data")))
+J = os.path.expanduser(os.environ.get("INAPROC_JEV", f"{D}/jev"))
+CATALOG_TOKEN = os.path.expanduser(os.environ.get("CATALOG_TOKEN_FILE", str(ROOT / "catalog_token")))
 COLS = ("source, tahun, kode, sumber, unit, kode_rup, nama_paket, instansi, satker, value, "
         "order_value, jenis_pengadaan, metode_pengadaan, rup_view, norm, category, relevance, cat_conf")
 SRC = {"packages": (
-    f"select {COLS}, 'full_500jt' as score_batch from read_parquet('{P}/jev/full/packages_scored.parquet') "
+    f"select {COLS}, 'full_500jt' as score_batch from read_parquet('{J}/packages_scored.parquet') "
     f"union all "
-    f"select {COLS}, score_batch from read_parquet('{M}/derived/packages_extra.parquet')"
+    f"select {COLS}, score_batch from read_parquet('{ROOT}/derived/packages_extra.parquet')"
 )}
 for kind, name in [("rup_detail", "rup"), ("rup_sumber_dana", "rup_sumber_dana"), ("tender_detail", "tender"),
                    ("tender_jadwal", "tender_jadwal"), ("ekatalog_barang", "ekatalog_barang"),

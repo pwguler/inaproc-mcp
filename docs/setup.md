@@ -50,26 +50,28 @@ cd worker && CLOUDFLARE_API_TOKEN=$(cat "$CF_API_TOKEN_FILE") npx wrangler deplo
 
 ## Configuration
 
-Environment-driven, with defaults for the original single-machine layout:
+Environment-driven. Defaults are relative to the repo root, and every command runs from there:
 
 | env | default | used by |
 |---|---|---|
 | `CF_ACCOUNT_ID` | required | loader, `finish.sh` |
 | `R2_BUCKET` | `inaproc` | loader, crawler upload |
-| `INAPROC_DATA` | `<repo>/data` (crawler), `$INAPROC_PROJECT/data` (loaders) | crawl output; loader and recon input |
-| `INAPROC_PROJECT` | `~/handoffs/inaproc-realisasi` | loader, recon, Jev (`data/`, `jev/`, `report/`) |
-| `INAPROC_MCP` | `~/handoffs/inaproc-mcp` | loader output dir for `packages_extra.parquet` |
+| `INAPROC_DATA` | `./data` | crawl output; Jev, loader and recon input |
+| `INAPROC_JEV` | `$INAPROC_DATA/jev` | Jev work dir: scores, cache, `packages_scored.parquet` |
+| `INAPROC_REPORT` | `$INAPROC_DATA/report` | `loader/build_packages_extra.py` candidate lists |
 | `INAPROC_PROXIES` | empty (direct) | crawl proxy pool |
 | `INAPROC_PROXY_LABEL` | `-` | `crawler/status.py` display column |
-| `INAPROC_CF_TOKEN_FILE` | `~/handoffs/belajar-web/context/cf_api_token` | `crawler/uploader/r2.py` |
-| `CATALOG_TOKEN_FILE` | `~/handoffs/inaproc-mcp/catalog_token` | loader |
-| `R2_API_TOKEN_FILE` | `~/handoffs/belajar-web/context/cf_api_token` | `load.py` (R2 read) |
-| `CF_API_TOKEN_FILE` | `~/handoffs/belajar-web/context/cf_api_token` | `finish.sh` |
+| `INAPROC_CF_TOKEN_FILE` | `./cf_api_token` | `crawler/uploader/r2.py` |
+| `CATALOG_TOKEN_FILE` | `./catalog_token` | loader |
+| `R2_API_TOKEN_FILE` | `./r2_api_token` | `load.py` (R2 read) |
+| `CF_API_TOKEN_FILE` | `./cf_api_token` | `finish.sh` |
 | `OPENROUTER_ENV` | `~/.config/openrouter/env` | `jev/jevlib.py` key file |
 | `MCP_URL` | the live deployment | `recon.py`, `done_check.sh` |
 | `MCP_TOKEN_FILE` | `./token` | `recon.py`, `done_check.sh` |
 
-A starting `.env` is in [`.env.example`](../.env.example).
+`loader/build_packages_extra.py` writes `derived/packages_extra.parquet` at the repo root.
+A starting `.env` is in [`.env.example`](../.env.example). Copy it to `.env`, point the token files at
+wherever they live, and load it into the shell with `set -a; . ./.env; set +a`.
 
 ## Operations
 

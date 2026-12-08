@@ -45,7 +45,7 @@ cd crawler && uv venv .venv && uv pip install pandas pyarrow numpy curl_cffi pyt
 | `INAPROC_DATA` | `<repo>/data` | output dir: `rup/`, `realisasi_<year>.parquet`, `details/`, `raw/`, `manifest.json` |
 | `INAPROC_PROXIES` | empty | one or more proxy URLs, comma or newline separated |
 | `INAPROC_PROXY_LABEL` | `-` | display label for the proxy column in `status.py` |
-| `INAPROC_CF_TOKEN_FILE` | `~/handoffs/belajar-web/context/cf_api_token` | Cloudflare API token for the R2 upload |
+| `INAPROC_CF_TOKEN_FILE` | `<repo>/cf_api_token` | Cloudflare API token for the R2 upload |
 | `R2_BUCKET` | `inaproc` | bucket to upload to |
 
 Cloudflare blocks many datacenter IPs. The crawl in this pipeline ran through residential proxies, one

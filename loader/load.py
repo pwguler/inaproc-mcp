@@ -4,17 +4,16 @@ The original objects are only read. One Iceberg table per view in namespace `ina
 identity(tahun). Adds `satker = coalesce(nama_satuan_kerja, nama_satker)` and drops the constant
 `view` column. Columns missing in some years (e.g. cara_pengadaan_label) are NULL there.
 
-Config (env, with defaults for the kognos layout):
-  CF_ACCOUNT_ID     Cloudflare account id (required)
-  R2_BUCKET         bucket name (default `inaproc`)
-  R2_API_TOKEN_FILE file holding a Cloudflare API token with R2 Storage read (default
-                    ~/handoffs/belajar-web/context/cf_api_token)
-  CATALOG_TOKEN_FILE file holding a token with Basin Catalog write + R2 write
-                    (default ~/handoffs/inaproc-mcp/catalog_token)
+Config (env; token files default to the repo root):
+  CF_ACCOUNT_ID      Cloudflare account id (required)
+  R2_BUCKET          bucket name (default `inaproc`)
+  R2_API_TOKEN_FILE  file holding a Cloudflare API token with R2 Storage read (default <repo>/r2_api_token)
+  CATALOG_TOKEN_FILE file holding a token with Basin Catalog write + R2 write (default <repo>/catalog_token)
 Run: uv run --with 'pyiceberg[pyarrow]' --with duckdb loader/load.py [view ...]
 Reruns skip a tahun whose row count already matches; a partial tahun stops the run.
 """
 import hashlib, json, os, sys, urllib.request
+from pathlib import Path
 
 import duckdb
 import pyarrow as pa
@@ -34,8 +33,9 @@ BUCKET = os.environ.get("R2_BUCKET", "inaproc")
 NS = "inaproc"
 VIEWS = {"rup": "rup", "rup-kegiatan": "rup_kegiatan", "realisasi": "realisasi", "realisasi-rup": "realisasi_rup"}
 YEARS = range(2022, 2028)
-UPLOAD_TOKEN = os.path.expanduser(os.environ.get("R2_API_TOKEN_FILE", "~/handoffs/belajar-web/context/cf_api_token"))
-CATALOG_TOKEN = os.path.expanduser(os.environ.get("CATALOG_TOKEN_FILE", "~/handoffs/inaproc-mcp/catalog_token"))
+ROOT = Path(__file__).resolve().parent.parent
+UPLOAD_TOKEN = os.path.expanduser(os.environ.get("R2_API_TOKEN_FILE", str(ROOT / "r2_api_token")))
+CATALOG_TOKEN = os.path.expanduser(os.environ.get("CATALOG_TOKEN_FILE", str(ROOT / "catalog_token")))
 BATCH = 1_000_000
 
 

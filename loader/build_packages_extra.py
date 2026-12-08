@@ -1,31 +1,33 @@
 """Build derived/packages_extra.parquet: RUP packages at Rp 100-500 juta scored by Jev
-and not already in jev/full/packages_scored.parquet.
+and not already in $INAPROC_JEV/packages_scored.parquet.
 
-Scores come from jev/full/name_cache.jsonl (same prompt v2 and model as the original
+Scores come from $INAPROC_JEV/name_cache.jsonl (same prompt v2 and model as the original
 packages_scored run). Relevance is already stored as round(jev_score * 25), integer 0-100.
 Category labels are the same nine labels. No scale conversion is applied.
 
-Rows are taken from report/list/pemda/candidates.parquet and report/list/kl/candidates.parquet.
+Rows are taken from $INAPROC_REPORT/list/pemda/candidates.parquet and list/kl/candidates.parquet.
 Packages present in both lists are kept once and tagged pemda_100jt (they are pemda instansi
 that the K/L list also kept as coding/AI-learning packages).
 
 Run from the repo root:
   bash -lc 'uv run -q --with duckdb python loader/build_packages_extra.py'
 
-Config (env, with defaults for the kognos layout):
-  INAPROC_PROJECT project root holding data/, jev/ and report/ (default ~/handoffs/inaproc-realisasi)
-  INAPROC_DATA    the crawl data dir (default $INAPROC_PROJECT/data)
-  INAPROC_MCP     this checkout (default ~/handoffs/inaproc-mcp)
+Config (env; defaults are relative to the repo root):
+  INAPROC_DATA    the crawl data dir (default <repo>/data)
+  INAPROC_JEV     the Jev work dir (default $INAPROC_DATA/jev)
+  INAPROC_REPORT  the report dir holding list/{pemda,kl}/candidates.parquet (default $INAPROC_DATA/report)
+Output: <repo>/derived/packages_extra.parquet.
 """
 import os
 from pathlib import Path
 
 import duckdb
 
-ROOT = Path(os.path.expanduser(os.environ.get("INAPROC_PROJECT", "~/handoffs/inaproc-realisasi")))
+ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(os.path.expanduser(os.environ.get("INAPROC_DATA", str(ROOT / "data"))))
-MCP = Path(os.path.expanduser(os.environ.get("INAPROC_MCP", "~/handoffs/inaproc-mcp")))
-OUT = MCP / "derived" / "packages_extra.parquet"
+JEV = Path(os.path.expanduser(os.environ.get("INAPROC_JEV", str(DATA / "jev"))))
+REPORT = Path(os.path.expanduser(os.environ.get("INAPROC_REPORT", str(DATA / "report"))))
+OUT = ROOT / "derived" / "packages_extra.parquet"
 OUT.parent.mkdir(parents=True, exist_ok=True)
 
 c = duckdb.connect()
@@ -37,7 +39,7 @@ select norm,
        arg_max(category, scored_at) category,
        arg_max(relevance, scored_at) relevance,
        arg_max(cat_conf, scored_at) cat_conf
-from read_json('{ROOT}/jev/full/name_cache.jsonl', format='newline_delimited',
+from read_json('{JEV}/name_cache.jsonl', format='newline_delimited',
      columns={{norm:'VARCHAR', category:'VARCHAR', relevance:'INTEGER',
                cat_conf:'DOUBLE', scored_at:'VARCHAR'}})
 group by norm
@@ -46,7 +48,7 @@ print("scores", c.execute("select count(*) from scores").fetchone()[0], flush=Tr
 
 c.execute(f"""
 create temp table ps as
-select source, tahun, kode from read_parquet('{ROOT}/jev/full/packages_scored.parquet')
+select source, tahun, kode from read_parquet('{JEV}/packages_scored.parquet')
 """)
 
 ang = " union all ".join(
@@ -69,8 +71,8 @@ def cand(path, batch):
     """
 
 
-pemda = ROOT / "report/list/pemda/candidates.parquet"
-kl = ROOT / "report/list/kl/candidates.parquet"
+pemda = REPORT / "list/pemda/candidates.parquet"
+kl = REPORT / "list/kl/candidates.parquet"
 c.execute(f"""
 create temp table raw as
 select * from ({cand(pemda, 'pemda_100jt')})

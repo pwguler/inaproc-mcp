@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Live % progress bars for the INAPROC crawl (read-only; parses crawler/status.py).
-# Env: PY (python with the crawler deps), INAPROC_PROJECT (holding jev/full).
-cd "$(cd "$(dirname "$0")/.." && pwd)/crawler" || exit 1
+# Env: PY (python with the crawler deps), INAPROC_DATA, INAPROC_JEV (Jev work dir, default $INAPROC_DATA/jev).
+cd "$(dirname "$0")/.." || exit 1
 PY=${PY:-python3}
-PROJECT=${INAPROC_PROJECT:-$HOME/handoffs/inaproc-realisasi}
+J=${INAPROC_JEV:-${INAPROC_DATA:-data}/jev}
 while true; do
-  out=$($PY status.py 2>/dev/null | grep -v "not planned")
+  out=$($PY crawler/status.py 2>/dev/null | grep -v "not planned")
   clear
   echo "INAPROC progress   $(date '+%Y-%m-%d %H:%M:%S WIB')"
   echo
@@ -21,7 +21,6 @@ while true; do
       p=(AT>0)?AS*100/AT:0; print ""; printf "ALL            %s %5.1f%%  %\047d / %\047d rows\n", bar(p), p, AS, AT }'
   echo
   echo "JEV (kategori + relevansi)"
-  J=$PROJECT/jev/full
   L=$(ls -t $J/score_run*.log 2>/dev/null | head -1)
   if [ -n "$L" ]; then
     last=$(tail -1 "$L")
