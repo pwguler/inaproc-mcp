@@ -42,6 +42,9 @@ export CF_ACCOUNT_ID=<your-cloudflare-account-id>
 node worker/test.mjs   # self-check: SQL guard, auth, MCP flow
 ```
 
+Python tools (crawler, Jev, loader): `uv venv && uv pip install -r requirements.txt`, then run them from
+the repo root with `.env` loaded (`set -a; . ./.env; set +a`; see [.env.example](.env.example)).
+
 Token permissions, Worker config, the crawl and the refresh steps: [docs/setup.md](docs/setup.md).
 
 ## Layout
@@ -49,7 +52,7 @@ Token permissions, Worker config, the crawl and the refresh steps: [docs/setup.m
 | path | what |
 |---|---|
 | `worker/` | the MCP server: `src/index.js`, `test.mjs`, `wrangler.toml` |
-| `crawler/` | the crawl of data.inaproc.id and its uploader to R2 |
+| `crawler/` | the crawl of data.inaproc.id (`python -m crawler.crawl`) and its uploader to R2 |
 | `jev/` | the category and relevance scoring that fills `packages` |
 | `loader/` | crawl Parquet and local scores into Iceberg tables |
 | `scripts/` | setup, done check, progress and recon scripts |

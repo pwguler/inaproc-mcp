@@ -22,8 +22,19 @@ Changes made while importing, none behavioural:
 
 - The crawl read its proxies from another local project (`sys.path` into that project, plus its `.env`). Replaced by `crawler/proxy.py` and `INAPROC_PROXIES`, so the crawler has no dependency outside
   this repo and no proxy URL in code. `--proxy <host tail>` still works, over the env pool.
-- Machine paths and the shebangs' venv paths became env vars with the old values as defaults:
-  `INAPROC_DATA`, `INAPROC_PROJECT`, `INAPROC_MCP`, `INAPROC_CF_TOKEN_FILE`, `OPENROUTER_ENV`, `R2_BUCKET`.
-  `INAPROC_DATA` now means the data dir itself, `INAPROC_PROJECT` the root that holds it, `jev/` and
-  `report/`, which removes the ambiguity between the crawler and the loaders.
+- Machine paths and the shebangs' venv paths became env vars, at first with the old machine paths as
+  defaults (`INAPROC_PROJECT`, `INAPROC_MCP` and friends). The code cleanup below replaced those.
 - `crawler/status.py` printed hardcoded proxy tails; the column now takes `INAPROC_PROXY_LABEL`.
+
+## Code cleanup
+
+- One Jev pipeline: `jev/full/` moved up to `jev/`, `jevlib_v2.py` became `jev/jevlib.py`, and the
+  1,000-name test scripts, the v1 lib and `compare.py` were removed. They are in git history.
+- `crawler/crawl.py` became one module per subcommand, run as `python -m crawler.crawl` from the repo
+  root, with the same subcommands and options. `crawler/uploader/upload.py` (never run) was removed.
+- Generated `filter_stats*.json` files left git; nothing reads them.
+- Every default path is relative to the repo root: data in `./data`, the Jev work dir in `./data/jev`
+  (`INAPROC_JEV`), report lists in `./data/report` (`INAPROC_REPORT`), token files at the root.
+  `INAPROC_PROJECT` and `INAPROC_MCP` are gone. A machine whose files live elsewhere sets them in `.env`.
+- `requirements.txt` lists the Python dependencies, and `.github/workflows/ci.yml` runs the worker
+  test, `compileall` and the crawler self-check on every push.

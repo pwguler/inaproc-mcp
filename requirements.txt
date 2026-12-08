@@ -1,0 +1,9 @@
+# Python dependencies for crawler/, jev/, loader/ and scripts/. Install from the repo root:
+#   uv venv && uv pip install -r requirements.txt
+boto3>=1.44         # crawler/uploader: R2 over S3
+curl_cffi>=0.17     # crawler: browser-impersonating HTTP client
+duckdb>=2.0         # jev filter and outputs, loader, uploader repack, recon
+numpy>=2.4          # crawler build
+pandas>=3.1         # crawler build and detail tables, done check
+pyarrow>=26.0       # parquet everywhere
+pyiceberg>=0.12     # loader: Basin Catalog Iceberg tables

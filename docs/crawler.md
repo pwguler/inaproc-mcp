@@ -33,10 +33,8 @@ Paths are from the repo root.
 ## Setup
 
 ```bash
-cd crawler && uv venv .venv && uv pip install pandas pyarrow numpy curl_cffi python-dotenv boto3 duckdb
+uv venv && uv pip install -r requirements.txt   # from the repo root; one venv for crawler, jev and loader
 ```
-
-`build` needs pyarrow; `uploader/repack_upload.py` needs duckdb. One venv with both is enough.
 
 ## Configuration
 

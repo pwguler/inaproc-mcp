@@ -32,9 +32,11 @@ Cloudflare Workers (plain JS, no framework) · Cloudflare R2 + Basin Catalog (Ic
 | path | what |
 |---|---|
 | `worker/` | the MCP server: `src/index.js`, `test.mjs`, `wrangler.toml` |
-| `crawler/` | the crawl of data.inaproc.id and its uploader to R2 |
+| `crawler/` | the crawl of data.inaproc.id (`python -m crawler.crawl`) and its uploader to R2 |
 | `jev/` | the Jev category and relevance scoring that fills `packages` |
 | `loader/` | Parquet and local scores into Iceberg tables |
 | `scripts/` | setup, done check, progress and recon scripts |
 | `docs/` | every doc: guide, setup, architecture, component notes, decisions |
 | `docs/decisions/` | why each component is built the way it is |
+| `requirements.txt` | Python dependencies of crawler, jev, loader and scripts |
+| `.github/workflows/ci.yml` | CI: worker test, `compileall`, crawler self-check |
