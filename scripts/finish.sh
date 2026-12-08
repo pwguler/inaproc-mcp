@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Finish setup once the Cloudflare tokens exist (see README "Setup"):
+# Finish setup once the Cloudflare tokens exist (see docs/setup.md):
 #   catalog_token : Account API token, R2 Storage Write + R2 Data Catalog Write + R2 SQL Read, bucket inaproc
 #   basin_token   : Account API token, R2 Storage Read + R2 Data Catalog Read + R2 SQL Read, bucket inaproc
 #                   (falls back to catalog_token when absent)
@@ -21,4 +21,4 @@ CLOUDFLARE_API_TOKEN=$(cat catalog_token) $W basin catalog enable "$R2_BUCKET" 2
 uv run -q --with 'pyiceberg[pyarrow]' --with duckdb python loader/load.py
 BT=$( [ -f basin_token ] && echo basin_token || echo catalog_token )
 (cd worker && tr -d '\n' < "../$BT" | CLOUDFLARE_API_TOKEN=$(cat "$CF_API_TOKEN_FILE") $W secret put BASIN_TOKEN)
-./scripts/donecheck.sh
+./scripts/done_check.sh

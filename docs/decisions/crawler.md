@@ -1,7 +1,7 @@
-# Crawl decisions
+# Crawler decisions
 
-Decisions for the crawl and R2 copy, from the crawl project's log (the report-scope and report-layout
-entries stay in that project). Newest first within each section.
+Why the crawl, its output format and the R2 copy are what they are. From the crawl project's log;
+the report-scope and report-layout entries stay in that project. Newest first within each section.
 
 ## Access
 - The 403 `{"error":"Forbidden."}` was not auth. The page's fetch helper adds `x-request-time` and
@@ -155,5 +155,5 @@ Constraints:
   One example is 2024 kode 121064, which holds a Rp 862.9 B Non Tender dam construction, a Rp 411 juta Pencatatan accommodation
   package and a Toko Daring plastic-clip order. Jev packages are now keyed by (kode_paket, sumber_transaksi), and realisasi
   Swakelola is dropped to match the RUP rule `cara_pengadaan = Penyedia`. E-Katalog 5.0 orders that contain relevant items are
-  split into item units. Details and numbers: `jev/decisions.md`, "Package key".
+  split into item units. Details and numbers: [jev.md](jev.md), "Package key".
 

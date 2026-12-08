@@ -2,6 +2,8 @@
 
 A remote MCP server that answers read-only SQL over INAPROC procurement data for 2022-2027: RUP, realisasi, Jev scores and package details. It runs on Cloudflare Workers and queries R2 through Basin SQL, so you don't need to download anything.
 
+Setup and refresh: [setup.md](setup.md). Architecture: [architecture.md](architecture.md). Doc index: [README.md](README.md).
+
 - **URL:** `https://inaproc-mcp.pwguler.workers.dev/mcp` (streamable HTTP)
 - **Auth:** `Authorization: Bearer <TOKEN>`. Requests without the token get HTTP 401.
 - **Token:** not in this repo. It lives in a git-ignored `token` file at the repo root (chmod 600) and in the Worker secret `MCP_TOKEN`. Ask whoever operates the deployment for it.
