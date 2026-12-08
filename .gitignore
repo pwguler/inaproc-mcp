@@ -2,6 +2,9 @@
 token
 catalog_token
 basin_token
+cf_api_token
+r2_api_token
+*_token
 .env
 .env.*
 !.env.example
