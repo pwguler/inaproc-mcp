@@ -30,6 +30,9 @@ derived/
 data/
 tmp/
 *.log
+filter_stats*.json
+summary_data.md
+duck_tmp/
 
 # editor backups
 *.bak

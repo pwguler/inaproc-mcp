@@ -1,6 +1,6 @@
-"""Build name_scores.parquet, packages_scored.parquet, top_relevant.csv and the data sections of summary.md. Run with .venv-duck."""
-import duckdb, json, os
-O = os.path.dirname(os.path.abspath(__file__)) + '/'
+"""Build name_scores.parquet, packages_scored.parquet, top_relevant.csv and summary_data.md in $INAPROC_JEV."""
+import duckdb, os
+O = os.path.expanduser(os.environ.get('INAPROC_JEV', os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/data/jev')) + '/'
 c = duckdb.connect()
 c.execute("set memory_limit='2GB'; set threads=2")
 c.execute(f"""copy (select norm, arg_max(name, scored_at) name, arg_max(category, scored_at) category, arg_max(relevance, scored_at) relevance,
@@ -16,7 +16,7 @@ c.execute(f"""copy (select relevance, category, value, source, tahun, kode, sumb
     from p where relevance >= 50 order by relevance desc, value desc) to '{O}top_relevant.csv' (header)""")
 
 q = lambda s: c.execute(s).fetchall()
-names_total = q("select count(distinct norm) from read_parquet('packages_filtered.parquet')".replace('packages_filtered', O + 'packages_filtered'))[0][0]
+names_total = q(f"select count(distinct norm) from read_parquet('{O}packages_filtered.parquet')")[0][0]
 scored = q(f"select count(*) from read_parquet('{O}name_scores.parquet') s semi join (select distinct norm from read_parquet('{O}packages_filtered.parquet')) using(norm)")[0][0]
 cost = q(f"select sum(cost), count(*), sum(input_tokens), sum(items), max(retries), sum(retries), min(ts), max(ts), sum(sec), max(bytes) from read_json_auto('{O}cost.jsonl')")[0]
 L = []

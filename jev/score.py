@@ -1,10 +1,12 @@
-"""Score names with Jev, resumable. Usage: score.py <names.csv> <cache.jsonl> <cost.jsonl> [workers]
+"""Score names with Jev, resumable. Usage: score.py [names.csv cache.jsonl cost.jsonl [workers]]
+Defaults: $INAPROC_JEV/names.csv, name_cache.jsonl, cost.jsonl, 4 workers.
 names.csv columns: norm, name, instansi. cache.jsonl gets one line per scored norm; norms already there are skipped."""
 import csv, json, os, sys, time, threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from jevlib_v2 import build, call, batches, parse, PROMPT_VERSION
+from jevlib import build, call, batches, parse, PROMPT_VERSION
 
-src, cache, costlog = sys.argv[1:4]
+J = os.path.expanduser(os.environ.get('INAPROC_JEV', os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/data/jev'))
+src, cache, costlog = sys.argv[1:4] if len(sys.argv) > 3 else (f'{J}/names.csv', f'{J}/name_cache.jsonl', f'{J}/cost.jsonl')
 workers = int(sys.argv[4]) if len(sys.argv) > 4 else 4
 csv.field_size_limit(10**9)
 done = set()

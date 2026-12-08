@@ -1,7 +1,9 @@
-"""Filter INAPROC realisasi + RUP 2022-2027 into jev/full/packages_filtered.parquet and names.csv. Run with .venv-duck."""
+"""Filter INAPROC realisasi + RUP 2022-2027 into $INAPROC_JEV/packages_filtered.parquet, names.csv and filter_stats.json."""
 import duckdb, json, os, time
-D = os.path.expanduser(os.environ.get('INAPROC_DATA', '~/handoffs/inaproc-realisasi/data')) + '/'
-OUT = os.path.dirname(os.path.abspath(__file__)) + '/'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = os.path.expanduser(os.environ.get('INAPROC_DATA', f'{ROOT}/data')) + '/'
+OUT = os.path.expanduser(os.environ.get('INAPROC_JEV', f'{ROOT}/data/jev')) + '/'
+os.makedirs(OUT, exist_ok=True)
 YEARS = range(2022, 2028)
 # non-tech drop list = /tmp/fcount.py minus over-broad "transport" and "rapat"
 NEG = (r"(?i)(perjalanan dinas|\batk\b|alat tulis|makan|minum|konsumsi|\bobat\b|\btab\b|\bmg\b|kapsul|sirup|injeksi|honor|\bbbm\b|bahan bakar|"
