@@ -76,10 +76,9 @@ A starting `.env` is in [`.env.example`](../.env.example).
 Crawl (families of commands, resume and refresh: [crawler.md](crawler.md)):
 
 ```bash
-cd crawler
-python crawl.py exports --views realisasi
-python crawl.py build
-python uploader/repack_upload.py      # sorted Hive layout into R2, what the loader reads
+python -m crawler.crawl exports --views realisasi
+python -m crawler.crawl build
+python crawler/uploader/repack_upload.py   # sorted Hive layout into R2, what the loader reads
 ```
 
 Refresh tables after a new crawl: rerun `loader/load.py`. A `tahun` whose row count already matches is

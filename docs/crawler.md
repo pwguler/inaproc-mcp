@@ -14,7 +14,13 @@ Paths are from the repo root.
 
 | file | what |
 |---|---|
-| `crawler/crawl.py` | CLI: `lookups`, `exports`, `details`, `build`, `verify` |
+| `crawler/crawl.py` | CLI entry point: `python -m crawler.crawl lookups|exports|details|build|verify` |
+| `crawler/common.py` | data paths, the four views, JSON helpers, the per-thread API client |
+| `crawler/lookups.py` | `lookups`: filters, instansi lists, summaries |
+| `crawler/exports.py` | `exports`: partition plan, paging or export job per unit, reading units back |
+| `crawler/details.py` | `details`: detail/jadwal/ekatalog/RUP pages, `--targets` routing, raw-file repair |
+| `crawler/build.py` | `build`: streamed Parquet + CSV per view/year, detail tables, `manifest.json` |
+| `crawler/verify.py` | `verify`: spot-check saved rows against the live table |
 | `crawler/inaproc.py` | client for the site's dashboard API: signing, paging, export jobs, GCS download |
 | `crawler/proxy.py` | proxy pool from `INAPROC_PROXIES`; empty means direct |
 | `crawler/status.py` | progress per view/year from `plan.json` + `.meta.json` |
@@ -22,7 +28,6 @@ Paths are from the repo root.
 | `crawler/test_details.py` | self-check for `--targets` routing, raw-file repair, RUP detail tables |
 | `crawler/fixtures/` | one captured RUP detail response, used by the test |
 | `crawler/uploader/r2.py` | S3 client for R2 from a Cloudflare API token (derives the keys, never prints them) |
-| `crawler/uploader/upload.py` | upload built files as-is |
 | `crawler/uploader/repack_upload.py` | upload into the Hive layout the loader reads, sorted, with DuckDB |
 
 ## Setup
@@ -49,21 +54,21 @@ log line. With `INAPROC_PROXIES` unset it connects directly, which may be blocke
 
 ## Commands
 
-Run from `crawler/`.
+Run from the repo root.
 
 ```sh
-python crawl.py lookups                       # filters, instansi lists, summaries -> data/raw/lookups
-python crawl.py exports --views realisasi     # the main table; also: realisasi-rup rup rup-kegiatan
-python crawl.py details --kinds tender ekatalog --sample 2000   # per-package detail, see decisions/crawler.md
-python crawl.py build                          # streams parquet (zstd) + csv.gz + data/manifest.json
-python crawl.py verify --n 5                   # spot-check random saved rows against the live site
-python test_details.py                         # routing and parsing self-check
-python done_check.py                           # built files open, counts match the manifest
-python status.py                               # progress table; ../scripts/progress.sh for a live view
+python -m crawler.crawl lookups                     # filters, instansi lists, summaries -> data/raw/lookups
+python -m crawler.crawl exports --views realisasi   # the main table; also: realisasi-rup rup rup-kegiatan
+python -m crawler.crawl details --kinds tender ekatalog --sample 2000   # per-package detail, see decisions/crawler.md
+python -m crawler.crawl build                       # streams parquet (zstd) + csv.gz + data/manifest.json
+python -m crawler.crawl verify --n 5                # spot-check random saved rows against the live site
+python -m crawler.test_details                      # routing and parsing self-check (offline)
+python crawler/done_check.py                        # built files open, counts match the manifest
+python crawler/status.py                            # progress table; scripts/progress.sh for a live view
 ```
 
 - Resume: rerun the same command. A unit whose `.meta.json` has `rows == expected` was skipped.
-- Refresh one year: `python crawl.py lookups --years 2026 && python crawl.py exports --years 2026 --refresh && python crawl.py build --years 2026`.
+- Refresh one year: `python -m crawler.crawl lookups --years 2026 && python -m crawler.crawl exports --years 2026 --refresh && python -m crawler.crawl build --years 2026`.
 - Options: `--workers` (concurrent units, default 3), `--interval` (global minimum seconds between API calls, default 1.0), `--split jenis|instansi`, `--targets CSV`, `--sample N`, `--details-only`, `--seed`.
 
 ## How the site is reached
@@ -118,7 +123,7 @@ streams it to the bucket with DuckDB, so the local Parquet is only read:
 | `manifest.json` | counts and gaps |
 
 ```sh
-cd crawler && python uploader/repack_upload.py [--no-raw]
+python crawler/uploader/repack_upload.py [--no-raw]
 ```
 
 Existing keys are skipped, and row counts are verified after upload. That Hive layout is what

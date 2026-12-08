@@ -19,8 +19,9 @@ import sys
 import threading
 import time
 
-import proxy
 from curl_cffi import requests as creq
+
+from . import proxy
 
 BASE = "https://data.inaproc.id"
 API = BASE + "/dashboard-api"

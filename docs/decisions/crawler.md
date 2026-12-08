@@ -121,13 +121,13 @@ Constraints:
   job that fails falls back to paging. All units ended with rows == expected.
 - Uploaded 2026-11-19 with `uploader/repack_upload.py`: 2,158 objects, 9.87 GB. The Hive view
   partitions and their csv twins (24 each) are sorted copies. The local built files are unchanged.
-  `uploader/upload.py` is the earlier flat-layout uploader. It was superseded by the owner's Hive
-  layout and never run.
+  The earlier flat-layout uploader (`uploader/upload.py`) was superseded by the owner's Hive layout,
+  never run, and removed from the repo.
 
 ## Per-package detail for relevant packages (owner, 2026-11-19)
-- Scope: details for every package at Jev relevance >= 75, on top of the 2,000/year sample. `jev/full/make_detail_targets.py`
-  writes the target list `jev/full/detail_targets_rel75.csv` (source, tahun, kode, sumber). It is Jev-derived, so it stays local.
-- `crawl.py details --targets <csv>` fetches only the listed packages. Realisasi packages are routed by their own `sumber_transaksi`:
+- Scope: details for every package at Jev relevance >= 75, on top of the 2,000/year sample. `jev/make_detail_targets.py`
+  writes the target list `$INAPROC_JEV/detail_targets_rel75.csv` (source, tahun, kode, sumber). It is Jev-derived, so it stays local.
+- `python -m crawler.crawl details --targets <csv>` fetches only the listed packages. Realisasi packages are routed by their own `sumber_transaksi`:
   Tender gets detail + jadwal, E-Katalog 6.0 gets ekatalog, and other sources have no detail page. Kind `rup` fetches RUP detail.
 - RUP detail is `GET /rup/detail?kode=<kode_rup>`, the call behind the RUP page's detail panel. The page also sends `kind`
   (Penyedia/Swakelola), but the answer is identical without it. One call returns `main` (jadwal pemilihan penyedia, jadwal

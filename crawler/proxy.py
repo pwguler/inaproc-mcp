@@ -9,7 +9,6 @@ The crawler addresses a proxy by the tail of its hostname, so the URL itself nev
 
 import itertools
 import os
-import time
 from urllib.parse import urlparse
 
 _counter = itertools.count()
