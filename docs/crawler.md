@@ -4,28 +4,31 @@ Downloads the public data behind https://data.inaproc.id — `realisasi`, `reali
 the Anggaran and Kegiatan views, 2022-2027 — plus the per-package detail pages. It does what an anonymous
 browser does, with no login.
 
-The output is what `loader/load.py` turns into Iceberg tables. `crawler/decisions.md` records why the
-partitioning, proxy and detail rules are what they are.
+The code is in `crawler/`. Its output is what `loader/load.py` turns into Iceberg tables.
+[decisions/crawler.md](decisions/crawler.md) records why the partitioning, proxy and detail rules are
+what they are.
 
 ## Files
 
+Paths are from the repo root.
+
 | file | what |
 |---|---|
-| `crawl.py` | CLI: `lookups`, `exports`, `details`, `build`, `verify` |
-| `inaproc.py` | client for the site's dashboard API: signing, paging, export jobs, GCS download |
-| `proxy.py` | proxy pool from `INAPROC_PROXIES`; empty means direct |
-| `status.py` | progress per view/year from `plan.json` + `.meta.json` |
-| `done_check.py` | every built file opens, row counts match `manifest.json` |
-| `test_details.py` | self-check for `--targets` routing, raw-file repair, RUP detail tables |
-| `fixtures/` | one captured RUP detail response, used by the test |
-| `uploader/r2.py` | S3 client for R2 from a Cloudflare API token (derives the keys, never prints them) |
-| `uploader/upload.py` | upload built files as-is |
-| `uploader/repack_upload.py` | upload into the Hive layout the loader reads, sorted, with DuckDB |
+| `crawler/crawl.py` | CLI: `lookups`, `exports`, `details`, `build`, `verify` |
+| `crawler/inaproc.py` | client for the site's dashboard API: signing, paging, export jobs, GCS download |
+| `crawler/proxy.py` | proxy pool from `INAPROC_PROXIES`; empty means direct |
+| `crawler/status.py` | progress per view/year from `plan.json` + `.meta.json` |
+| `crawler/done_check.py` | every built file opens, row counts match `manifest.json` |
+| `crawler/test_details.py` | self-check for `--targets` routing, raw-file repair, RUP detail tables |
+| `crawler/fixtures/` | one captured RUP detail response, used by the test |
+| `crawler/uploader/r2.py` | S3 client for R2 from a Cloudflare API token (derives the keys, never prints them) |
+| `crawler/uploader/upload.py` | upload built files as-is |
+| `crawler/uploader/repack_upload.py` | upload into the Hive layout the loader reads, sorted, with DuckDB |
 
 ## Setup
 
 ```bash
-uv venv .venv && uv pip install pandas pyarrow numpy curl_cffi python-dotenv boto3 duckdb
+cd crawler && uv venv .venv && uv pip install pandas pyarrow numpy curl_cffi python-dotenv boto3 duckdb
 ```
 
 `build` needs pyarrow; `uploader/repack_upload.py` needs duckdb. One venv with both is enough.
@@ -46,12 +49,12 @@ log line. With `INAPROC_PROXIES` unset it connects directly, which may be blocke
 
 ## Commands
 
-Run from this folder.
+Run from `crawler/`.
 
 ```sh
 python crawl.py lookups                       # filters, instansi lists, summaries -> data/raw/lookups
 python crawl.py exports --views realisasi     # the main table; also: realisasi-rup rup rup-kegiatan
-python crawl.py details --kinds tender ekatalog --sample 2000   # per-package detail, see decisions.md
+python crawl.py details --kinds tender ekatalog --sample 2000   # per-package detail, see decisions/crawler.md
 python crawl.py build                          # streams parquet (zstd) + csv.gz + data/manifest.json
 python crawl.py verify --n 5                   # spot-check random saved rows against the live site
 python test_details.py                         # routing and parsing self-check
@@ -115,7 +118,7 @@ streams it to the bucket with DuckDB, so the local Parquet is only read:
 | `manifest.json` | counts and gaps |
 
 ```sh
-python crawler/uploader/repack_upload.py [--no-raw]
+cd crawler && python uploader/repack_upload.py [--no-raw]
 ```
 
 Existing keys are skipped, and row counts are verified after upload. That Hive layout is what

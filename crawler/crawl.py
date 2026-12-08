@@ -445,7 +445,7 @@ def ensure_space(label, need):
     if free - need < MIN_FREE:
         msg = (f"- {time.strftime('%Y-%m-%d %H:%M')}: build stopped before {label}: free "
                f"{free / 1e9:.1f} GB, step needs ~{need / 1e9:.1f} GB, floor 10 GB.\n")
-        with open(ROOT / "decisions.md", "a") as f:
+        with open(ROOT / "docs/decisions/crawler.md", "a") as f:
             f.write(msg)
         raise SystemExit(msg.strip())
 

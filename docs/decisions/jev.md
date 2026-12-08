@@ -1,4 +1,8 @@
-# Jev 1,000-name test: decisions
+# Jev scoring decisions
+
+Why the scoring is shaped this way: the 1,000-name test that settled batch size and prompt, then the full 2022-2027 run.
+
+## 1,000-name test
 
 - RUP source is `data/rup/rup_anggaran_2025.parquet`; `data/rup_2025.parquet` does not exist.
 - Filtering runs in pyarrow (project `.venv`), streaming 500k-row batches with only the needed columns, under `nice -n 15`. Peak RSS 2.6 GB, 37 s. DuckDB was not needed.
@@ -14,9 +18,9 @@
 - 4 concurrent workers. Every call is logged to `cost.jsonl`, raw answers to `answers.jsonl`; `run.py` resumes from `answers.jsonl`.
 - `test1000.csv` has the six requested columns plus `cat_conf` (choice confidence) and `pick` (tech or random) at the end.
 
-# Full run 2022–2027 (jev/full/)
+## Full run 2022-2027
 
-## Filter v2 (`full/build_filter.py`, DuckDB in `.venv-duck`, nice 10, memory_limit 3 GB; 87 s, 2.0 GB peak RSS)
+### Filter v2 (`full/build_filter.py`, DuckDB in `.venv-duck`, nice 10, memory_limit 3 GB; 87 s, 2.0 GB peak RSS)
 - Sources: realisasi = `data/realisasi_<year>.parquet`; RUP = `data/rup/rup_anggaran_<year>.parquet` plus rows of `data/rup/rup_kegiatan_<year>.parquet` whose `kode_rup` is not in Anggaran (Kegiatan is an alternate view of the same packages; 2025 adds 4,195, 2022 adds 27,157). `realisasi_rup_<year>` is not used: it is one row per RUP with the same keys as Anggaran and has no `cara_pengadaan`, so it would double count RUP.
 - Satker: `coalesce(nama_satuan_kerja, nama_satker)` per file (Anggaran 2027 and Kegiatan 2027 have only `nama_satker`; Kegiatan 2024 has both).
 - Year = the file's year. A realisasi package is (`kode_paket`, `sumber_transaksi`) (see Package key). Its value is the sum of `total_nilai` over its rows, and it passes if any row passes. RUP uses `total_nilai` per `kode_rup`. Minimum Rp 500 juta. Drop `jenis_pengadaan` containing Konstruksi, `metode_pengadaan` Dikecualikan, realisasi `metode_pengadaan` Swakelola, RUP `cara_pengadaan` other than Penyedia.
@@ -30,7 +34,7 @@
 - 2025 check against the test: realisasi 74,576 packages pass (test 73,826), 52,446 unique names (test 51,715); the difference is the removed keywords and the override.
 - Totals: 645,767 units and 330,801 unique names (realisasi 152,787, RUP 238,582, across all years). The first full build had 669,472 packages and 367,921 names under the kode_paket-only key.
 
-## Jev v2
+### Jev v2
 - Instructions in `full/jevlib_v2.py`: a `rules` block in `state` (buyer does not raise relevance; ads/publications/printing/billboards/events are Others; medical devices are Others; generic electrical/building equipment is Others; social media account management and content production stay buzzer) plus matching exclusion notes in the category definitions. Same 9 categories, same company profile, same 0–4 score scale mapped ×25.
 - Two validation rounds on the 1,000 test names (`full/validation.md`). Round 1 over-corrected social media content editing to Others; round 2 fixed it. Round 2 is final.
 - Cost estimate before the full run: $0.01577 per 1,000 names × 367,921 = $5.80, under the $25 budget.
@@ -39,7 +43,7 @@
 - Outputs (`full/make_outputs.py`): `packages_scored.parquet` joins every filtered package to its name score. `top_relevant.csv` holds packages at relevance ≥ 50. Detail-fetch counts are per (year, kode), split by source. In `summary.md`, the top 20 instansi are ranked by realisasi value at relevance ≥ 50, with RUP value shown next to it, because adding plan and transaction would double count. The top 30 packages are those at relevance ≥ 75, ranked by value; sorting by relevance first would fill the list with small 95–100 names.
 - `full/summary_data.md` is the generated data part of `summary.md`; `make_outputs.py` rewrites it on each run.
 
-## Package key (owner, 2026-11-19)
+### Package key (owner, 2026-11-19)
 - `kode_paket` repeats across `sumber_transaksi` for unrelated packages (Tender, Non Tender, E-Katalog 5.0, Pencatatan, Toko Daring).
   The first full build grouped realisasi by `kode_paket` alone. It summed unrelated packages under one name and never scored the
   other names. For example, 2024 kode 121064 is a Rp 862.9 B Non Tender dam construction, a Rp 411 juta Pencatatan accommodation
